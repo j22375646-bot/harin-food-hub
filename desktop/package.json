@@ -89,6 +89,7 @@
       "stock-receipt-preview.cjs",
       "security.cjs",
       "order-visual.cjs",
+      "server-origin.cjs",
       "connection-policy.cjs",
       "hub-connection.cjs",
       "order-collection.cjs",

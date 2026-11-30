@@ -19,6 +19,13 @@ test('connection policy trusts exactly the origin declared in server-origin.cjs'
   assert.match(HARIN_ORIGIN, /^https:\/\/[a-z0-9.-]+$/);
 });
 
+test('every main-process module is listed in the installer file list', () => {
+  // build.files is an explicit allowlist; a module left out ships an app that fails on require at startup.
+  const files = require('../package.json').build.files;
+  const missing = fs.readdirSync(desktop).filter(name => name.endsWith('.cjs') && !files.includes(name));
+  assert.deepEqual(missing, []);
+});
+
 test('no main-process module hardcodes a server origin outside server-origin.cjs', () => {
   const offenders = fs.readdirSync(desktop)
     .filter(name => name.endsWith('.cjs') && name !== 'server-origin.cjs')
