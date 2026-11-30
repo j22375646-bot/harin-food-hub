@@ -6,7 +6,7 @@ async function main(){
   const serviceKey=String(process.env.SUPABASE_SERVICE_ROLE_KEY||'');
   if(!serviceKey)throw new Error('SUPABASE_SERVICE_ROLE_KEY is required');
   const token=crypto.createHash('sha256').update(`harin-hourly-orders\0${serviceKey}`).digest('hex');
-  const response=await fetch('https://harin-cafe24-sync.vercel.app/api/cron/hourly-orders',{
+  const response=await fetch(require('../lib/public-app-url.js').publicAppUrl()+'/api/cron/hourly-orders',{
     headers:{'x-harin-hourly-token':token}, signal:AbortSignal.timeout(110000)
   });
   const result=await response.json().catch(()=>({}));
