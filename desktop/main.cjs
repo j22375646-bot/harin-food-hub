@@ -1,4 +1,5 @@
 'use strict';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -222,7 +223,7 @@ if (!hasSingleInstanceLock) {
     workIpc.handle('moaon-hub:open-cs-link',async(event,...args)=>{const v=args[0];if(!isTrustedRenderer(event,mainWindow)||args.length!==1||!v||Object.keys(v).sort().join(',')!=='id,kind'||!(v.kind==='PRODUCT'&&/^\d{1,20}$/.test(v.id)||v.kind==='WING'&&v.id===''))throw Error('Invalid CS link');await shell.openExternal(v.kind==='PRODUCT'?'https://www.coupang.com/vp/products/'+v.id:'https://wing.coupang.com/');return {ok:true};});
     workIpc.handle('moaon-hub:open-assistant-bot',async(event,...args)=>{const names={WORK:'moaon_hub_bot',SOLO:'moaon_solo_bot',STUDY:'moaon_study_bot',SUP:'moaon_sup_bot',AD:'moaon_ad_bot'};if(!isTrustedRenderer(event,mainWindow)||args.length!==1||typeof args[0]!=='string'||!Object.hasOwn(names,args[0]))throw Error('Invalid assistant bot');try{await shell.openExternal('https://t.me/'+names[args[0]]);return {ok:true};}catch{return {ok:false};}});
     require('./blog-workspace.cjs').registerBlogWorkspace({ipc:workIpc,isTrusted:event=>isTrustedRenderer(event,mainWindow),shell,dialog,clipboard:require('electron').clipboard,getWindow:()=>mainWindow,nativeImage:require('electron').nativeImage,imageService:require('./blog-image.cjs').localImageService({directory:app.getPath('userData'),safeStorage:require('electron').safeStorage})});
-    workIpc.handle('moaon-hub:open-web-hub',async(event,...args)=>{if(!isTrustedRenderer(event,mainWindow)||args.length)throw Error('Untrusted web hub request');try{await shell.openExternal('https://harin-cafe24-sync.vercel.app/');return {ok:true};}catch{return {ok:false};}});
+    workIpc.handle('moaon-hub:open-web-hub',async(event,...args)=>{if(!isTrustedRenderer(event,mainWindow)||args.length)throw Error('Untrusted web hub request');try{await shell.openExternal(HARIN_ORIGIN+'/');return {ok:true};}catch{return {ok:false};}});
     workIpc.handle('moaon-hub:test-team-notification',async(event,...args)=>{if(!isTrustedRenderer(event,mainWindow)||args.length)throw Error('Untrusted notification test');return teamNotifications.test();});
     const LoginHost=require('./inline-login.cjs').createInlineLoginHost({WebContentsView});
     hubConnection = createHubConnection({

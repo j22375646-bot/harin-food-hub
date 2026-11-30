@@ -1,5 +1,6 @@
 'use strict';
-const CS_URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/cs';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
+const CS_URL=HARIN_ORIGIN+'/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/cs';
 const empty=status=>({status,items:[],generatedAt:null,truncated:false});
 function details(d){
  if(d===undefined)return null;

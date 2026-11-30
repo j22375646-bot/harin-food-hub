@@ -1,5 +1,6 @@
 'use strict';
-const URL='https://harin-cafe24-sync.vercel.app/api/moaon/connections';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
+const URL=HARIN_ORIGIN+'/api/moaon/connections';
 const FIELDS={COUPANG:['vendorId','accessKey','secretKey'],NAVER:['clientId','clientSecret','customerId','apiKey','secretKey'],CAFE24:['mallId','clientId','clientSecret'],EPOST:['customerNo','approvalNo','officeSerial','apiKey','securityKey','trackingApiKey'],CLOVA:['apiKey','accountId','inputKrwPerMillion','outputKrwPerMillion','pricingVersion','creditExpiresAt'],GEMINI:['apiKey','projectId'],OPENAI:['apiKey']};
 const AI=['CLOVA','GEMINI','OPENAI'];
 function validInput(v){
@@ -42,7 +43,7 @@ function project(result,input){
 }
 async function command(fetch,input,signal){
  if(!validInput(input))return {ok:false,code:'KEYS_INVALID'};
- try{const r=await fetch(URL,{method:'POST',credentials:'include',cache:'no-store',redirect:'error',signal,headers:{Origin:'https://harin-cafe24-sync.vercel.app','Content-Type':'application/json'},body:JSON.stringify(input)});const text=await r.text();if(text.length>60000)throw Error();const result=JSON.parse(text);if(!r.ok||!result.ok)return {ok:false,code:r.status===401?'KEYS_AUTH_REQUIRED':['KEYS_AUTH_REQUIRED','KEYS_SETUP_REQUIRED','KEYS_CONFLICT','KEYS_RATE_LIMITED','KEYS_INVALID'].includes(result.code)?result.code:'KEYS_UNAVAILABLE'};
+ try{const r=await fetch(URL,{method:'POST',credentials:'include',cache:'no-store',redirect:'error',signal,headers:{Origin:HARIN_ORIGIN,'Content-Type':'application/json'},body:JSON.stringify(input)});const text=await r.text();if(text.length>60000)throw Error();const result=JSON.parse(text);if(!r.ok||!result.ok)return {ok:false,code:r.status===401?'KEYS_AUTH_REQUIRED':['KEYS_AUTH_REQUIRED','KEYS_SETUP_REQUIRED','KEYS_CONFLICT','KEYS_RATE_LIMITED','KEYS_INVALID'].includes(result.code)?result.code:'KEYS_UNAVAILABLE'};
  return project(result,input);
  }catch{return {ok:false,code:input.action==='SAVE'?'KEYS_RESULT_UNKNOWN':'KEYS_UNAVAILABLE'};}
 }

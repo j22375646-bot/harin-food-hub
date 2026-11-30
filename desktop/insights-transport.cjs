@@ -1,6 +1,7 @@
 'use strict';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
 const {projectMarketing}=require('./marketing-contract.cjs');
-const INSIGHTS_URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/insights';
+const INSIGHTS_URL=HARIN_ORIGIN+'/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/insights';
 const empty=status=>({status,channel:null,reports:[],caveats:[],generatedAt:null});
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const text=v=>typeof v==='string'&&v.length<=500;

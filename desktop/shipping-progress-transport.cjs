@@ -1,4 +1,5 @@
 'use strict';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
 const {BASE,encodeTargets,projectFeed}=require('./shipping-progress-contract.cjs');
 function createProgressTransport({fetch,permit,blocked=()=>false,timeoutMs=30000}={}){
  if(typeof fetch!=='function'||typeof permit!=='function'||!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>30000)throw TypeError('Transport dependencies');
@@ -10,7 +11,7 @@ function createProgressTransport({fetch,permit,blocked=()=>false,timeoutMs=30000
   const check=()=>{if(stopped||controller.signal.aborted||blocked())throw Error('Stopped');};
   const url=BASE+'?targets='+encodeURIComponent(encoded);
   const operation=(async()=>{try{
-   check();permit(url);const response=await fetch(url,{method:'GET',credentials:'include',cache:'no-store',redirect:'error',signal:controller.signal,headers:{Origin:'https://harin-cafe24-sync.vercel.app'}});check();
+   check();permit(url);const response=await fetch(url,{method:'GET',credentials:'include',cache:'no-store',redirect:'error',signal:controller.signal,headers:{Origin:HARIN_ORIGIN}});check();
    if(response.redirected||response.url&&response.url!==url)throw Error('Redirect');
    const codes={401:'LOGIN_REQUIRED',403:'FORBIDDEN',404:'SETUP_REQUIRED',409:'WORKSPACE_CHANGED',429:'RATE_LIMITED',504:'TIMEOUT'};
    if(Object.hasOwn(codes,response.status))return {status:codes[response.status]};

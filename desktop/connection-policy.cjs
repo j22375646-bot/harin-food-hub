@@ -1,7 +1,7 @@
 'use strict';
 
 const APP_ENTRY_URL = 'moaon://app/index.html';
-const HARIN_ORIGIN = 'https://harin-cafe24-sync.vercel.app';
+const { HARIN_ORIGIN } = require('./server-origin.cjs');
 const LOGIN_URL = `${HARIN_ORIGIN}/login`;
 const ORDER_SCOPES = Object.freeze(['ACTIVE', 'REGISTER', 'IN_TRANSIT', 'COMPLETED']);
 const ORDER_SCOPE_SET = new Set(ORDER_SCOPES);

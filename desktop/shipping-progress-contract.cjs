@@ -1,6 +1,7 @@
 'use strict';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
 const TENANT='a3452bca-e259-40ed-a93d-b8bcc5c1b9e0';
-const BASE='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/'+TENANT+'/shipping-progress';
+const BASE=HARIN_ORIGIN+'/api/moaon/businesses/'+TENANT+'/shipping-progress';
 const ID=/^HR-(?:C24|CP)-[A-F0-9]{8}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function encodeTargets(targets){
  if(!Array.isArray(targets)||targets.length<1||targets.length>20)throw Error('Targets');

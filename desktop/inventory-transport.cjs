@@ -1,5 +1,6 @@
 'use strict';
-const INVENTORY_URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/inventory';
+const {HARIN_ORIGIN}=require('./server-origin.cjs');
+const INVENTORY_URL=HARIN_ORIGIN+'/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/inventory';
 const empty=status=>({status,items:[],generatedAt:null,truncated:false});
 function productDetail(p){
  if(p===undefined||p===null)return null;
