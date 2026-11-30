@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {buildOrdersScopeUrl,buildOrdersPageUrl,isAllowedRemoteRequest}=require('../connection-policy.cjs');
-const base='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders';
+const base='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders';
 test('all order scopes and pagination use the bound workspace path',()=>{
  for(const stage of ['ACTIVE','REGISTER','IN_TRANSIT','COMPLETED']){
   const url=`${base}?stage=${stage}&platform=ALL`;

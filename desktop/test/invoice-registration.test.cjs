@@ -27,8 +27,8 @@ test('confirmed invoice registration uses one fixed POST and verifies stored reg
  const tracking=calls.filter(call=>call.url.endsWith('/api/shipping/tracking'));
  assert.equal(tracking.length,1);assert.deepEqual(JSON.parse(tracking[0].options.body),{orderIds:[order().hubOrderId],mode:'automatic'});
  const posts=calls.filter(call=>call.options.method==='POST'&&call.url.endsWith('/actions'));assert.equal(posts.length,1);assert.equal(dialogs,1);
- assert.equal(posts[0].url,'https://harin-cafe24-sync.vercel.app/api/shipping/actions');
- assert.equal(posts[0].options.headers.Origin,'https://harin-cafe24-sync.vercel.app');
+ assert.equal(posts[0].url,'https://moaon.harinfood.com/api/shipping/actions');
+ assert.equal(posts[0].options.headers.Origin,'https://moaon.harinfood.com');
  assert.deepEqual(JSON.parse(posts[0].options.body),{confirm:true,action:'UPLOAD_INVOICE',orders:[{hubOrderId:order().hubOrderId,invoiceNumber:'1234567890123',deliveryCompanyCode:'0012'}]});
  const fresh=calls.filter(call=>call.options.method==='GET'&&new URL(call.url).searchParams.get('stage')==='ACTIVE').at(-1).url;
  const recovery=calls.filter(call=>call.options.method==='GET'&&new URL(call.url).searchParams.get('stage')==='REGISTER');
@@ -89,13 +89,13 @@ test('registration fails closed for invalid selection or missing eligibility inp
  }
 });
 test('registration transport is allowed only for active Main POST and rejects renderer, query and other verbs',()=>{
- const url='https://harin-cafe24-sync.vercel.app/api/shipping/actions';
+ const url='https://moaon.harinfood.com/api/shipping/actions';
  assert.equal(isAllowedRemoteRequest({url,method:'POST',webContentsId:0},{registrationRequestActive:true}),true);
  for(const [request,context] of [[{url,method:'POST',webContentsId:3},{registrationRequestActive:true}],[{url,method:'POST',webContentsId:0},{}],[{url:url+'?evil=1',method:'POST',webContentsId:0},{registrationRequestActive:true}],[{url,method:'GET',webContentsId:0},{registrationRequestActive:true}]])assert.equal(isAllowedRemoteRequest(request,context),false);
 });
 
 test('automatic tracking permit allows only exact Main POST while active',()=>{
- const url='https://harin-cafe24-sync.vercel.app/api/shipping/tracking',context={automaticTrackingRequestActive:true};
+ const url='https://moaon.harinfood.com/api/shipping/tracking',context={automaticTrackingRequestActive:true};
  assert.equal(isAllowedRemoteRequest({url,method:'POST',webContentsId:0},context),true);
  for(const request of [{url,method:'GET',webContentsId:0},{url,method:'POST',webContentsId:3},{url:url+'?mode=automatic',method:'POST',webContentsId:0},{url:url+'/',method:'POST',webContentsId:0}])assert.equal(isAllowedRemoteRequest(request,context),false);
  assert.equal(isAllowedRemoteRequest({url,method:'POST',webContentsId:0},{}),false);

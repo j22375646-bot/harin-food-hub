@@ -56,7 +56,7 @@ test('collection reauthentication failure never replays an earlier success',asyn
  const checked=await connection.checkOrderCollection();assert.notEqual(checked.status,'SUCCESS');assert.equal(checked.verifiedTerminal,false);assert.equal(checked.channels.cafe24.status,'CHECK_REQUIRED');
 });
 test('collection rejects auth, invalid IDs/statuses, concurrent calls and uncertain retries; logout discards late data',async t=>{
- const base='https://harin-cafe24-sync.vercel.app/api/orders/live-refresh',id='12345678-1234-4123-8123-123456789abc';
+ const base='https://moaon.harinfood.com/api/orders/live-refresh',id='12345678-1234-4123-8123-123456789abc';
  for(const status of [401,403]){let posts=0;const {connection}=makeConnection(makeRemoteSession(async(_url,o)=>{if(o.method==='POST')posts++;return new Response('',{status});}));assert.equal((await connection.collectOrders()).status,'CHECK_REQUIRED');assert.equal(posts,0);}
  for(const row of [{id:'bad',status:'SUCCESS'},{id,status:'QUEUED'},{id,status:'success'}]){
   let posts=0;const {connection}=makeConnection(makeRemoteSession(async(url)=>{if(url.startsWith(base)){posts++;return Response.json({ok:true,cafe24:{status:'PARTIAL',finishedAt:'2026-09-09T00:00:00Z'},requests:{naver:row}});}return Response.json(makePagePayload());}));
@@ -69,12 +69,12 @@ test('collection rejects auth, invalid IDs/statuses, concurrent calls and uncert
  started=new Promise(r=>entered=r);const next=connection.collectOrders();await started;await connection.disconnect();assert.equal((await next).status,'DISCONNECTED');
 });
 test('collection keeps original requests through page changes and rejects swapped response identity',async()=>{
- const base='https://harin-cafe24-sync.vercel.app/api/orders/live-refresh',id='12345678-1234-4123-8123-123456789abc';let poll=false;
+ const base='https://moaon.harinfood.com/api/orders/live-refresh',id='12345678-1234-4123-8123-123456789abc';let poll=false;
  const {connection}=makeConnection(makeRemoteSession(async(url)=>url.startsWith(base)?Response.json({ok:true,cafe24:{status:'SUCCESS',finishedAt:'bad'},requests:{naver:{id:poll?'12345678-1234-4123-8123-123456789abd':id,status:poll?'SUCCESS':'PENDING'}}}):Response.json(makePagePayload())));
  await connection.collectOrders();await connection.viewActive();poll=true;const result=await connection.checkOrderCollection();assert.equal(result.channels.naver.status,'CHECK_REQUIRED');assert.equal(result.channels.cafe24.observedAt,null);assert.equal(result.canCheck,true);assert.equal(result.verifiedTerminal,false);
 });
 test('collection is authenticated all-channel POST then original-ID GET with private response projection',async()=>{
- const id='12345678-1234-4123-8123-123456789abc',base='https://harin-cafe24-sync.vercel.app/api/orders/live-refresh';let remote;const calls=[];
+ const id='12345678-1234-4123-8123-123456789abc',base='https://moaon.harinfood.com/api/orders/live-refresh';let remote;const calls=[];
  remote=makeRemoteSession(async(url,options)=>{
   if(!url.startsWith(base))return Response.json(makePagePayload());
   calls.push([url,options.method]);assert.equal(options.credentials,'include');assert.equal(options.redirect,'error');
@@ -161,7 +161,7 @@ test('tracking refresh dispatches only selected current invoice after recheck an
  assert.equal((await connection.refreshTracking(order.hubOrderId)).status,'CHECK_REQUIRED');
  for(const id of ['',[],null,'HR-NV-1234ABCD','HR-CP-FFFFFFFF'])assert.equal((await connection.refreshTracking(id)).status,'CHECK_REQUIRED');
  assert.equal(posts,1);
- let cancel;remote.beforeRequestHandler({url:'https://harin-cafe24-sync.vercel.app/api/shipping/tracking',method:'POST',webContentsId:0},value=>cancel=value.cancel);assert.equal(cancel,true);
+ let cancel;remote.beforeRequestHandler({url:'https://moaon.harinfood.com/api/shipping/tracking',method:'POST',webContentsId:0},value=>cancel=value.cancel);assert.equal(cancel,true);
 });
 test('tracking reads bind current invoice and hide queue metadata and stale delivery',async()=>{
  const order={...reviewOrder(),invoiceNumber:'1234567890123',invoice:{status:'REGISTERED',number:'1234567890123'}};
@@ -497,7 +497,7 @@ test('lost issue response remains unknown on reconnect and cannot send another P
 });
 test('shipment network permit cannot authorize login renderer or arbitrary URL and verb',()=>{
   const context={shipmentRequestActive:true,loginWindowActive:true,loginWebContentsId:41};
-  const endpoint='https://harin-cafe24-sync.vercel.app/api/epost/issue';
+  const endpoint='https://moaon.harinfood.com/api/epost/issue';
   for(const request of [{url:endpoint,method:'POST',webContentsId:41},{url:endpoint,method:'DELETE',webContentsId:0},{url:endpoint+'?extra=1',method:'POST',webContentsId:0},{url:endpoint+'?requestId=bad',method:'GET',webContentsId:0},{url:'https://example.com/api/epost/issue',method:'POST',webContentsId:0}])assert.equal(isAllowedRemoteRequest(request,context),false);
   assert.equal(isAllowedRemoteRequest({url:endpoint,method:'POST',webContentsId:0},{}),false);
 });
@@ -650,8 +650,8 @@ test('remote request policy allows only the fixed login, assets, login POST and 
     { method: 'GET', url: `${HARIN_ORIGIN}/api/_next/static/orders`, webContentsId: 41 },
     { method: 'GET', url: `${HARIN_ORIGIN}/login?password=secret`, webContentsId: 41 },
     { method: 'GET', url: `${HARIN_ORIGIN}/login?${'x'.repeat(600)}`, webContentsId: 41 },
-    { method: 'GET', url: 'https://user:password@harin-cafe24-sync.vercel.app/login', webContentsId: 41 },
-    { method: 'GET', url: 'https://user@harin-cafe24-sync.vercel.app/_next/static/chunks/app.js', webContentsId: 41 },
+    { method: 'GET', url: 'https://user:password@moaon.harinfood.com/login', webContentsId: 41 },
+    { method: 'GET', url: 'https://user@moaon.harinfood.com/_next/static/chunks/app.js', webContentsId: 41 },
     { method: 'GET', url: 'https://example.invalid/login', webContentsId: 41 },
     { method: 'PUT', url: LOGIN_URL, webContentsId: 41 },
   ];
@@ -1614,7 +1614,7 @@ test('filter reset clears channel and both server conditions with one new read',
  const calls=[],remote=makeRemoteSession(async url=>{calls.push(url);return Response.json(makePagePayload());});
  const {connection}=makeConnection(remote);await connection.viewChannel('COUPANG');await connection.setOrderFilters({delayOnly:false,giftOnly:true});
  const before=calls.length,result=await connection.resetOrderFilters();
- assert.equal(calls.length,before+1);assert.equal(calls.at(-1),'https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL');
+ assert.equal(calls.length,before+1);assert.equal(calls.at(-1),'https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL');
  assert.deepEqual(result.filters,{delayOnly:false,giftOnly:false,query:'',start:'',end:''});assert.equal(result.channel,'ALL');
 });
 
@@ -1744,7 +1744,7 @@ test('today calendar verifies tenant before GET and never exposes private body',
  }
 });
 test('insights requests deduplicate, allow only active fixed GET and abort on logout',async()=>{
- let remote,signal;const url='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/insights';
+ let remote,signal;const url='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/insights';
  remote=makeRemoteSession(async(target,options)=>{assert.equal(target,url);signal=options.signal;let result;remote.beforeRequestHandler({url,method:'GET',webContentsId:0},r=>result=r.cancel);assert.equal(result,false);remote.beforeRequestHandler({url:url+'?x=1',method:'GET',webContentsId:0},r=>result=r.cancel);assert.equal(result,true);return new Promise(()=>{});});
  const {connection}=makeConnection(remote);const a=connection.readInsights();assert.equal(connection.readInsights(),a);await connection.disconnect();assert.equal((await a).status,'CANCELLED');assert.equal(signal.aborted,true);
  let denied;remote.beforeRequestHandler({url,method:'GET',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);
@@ -1773,7 +1773,7 @@ test('explicit logout aborts a pending finance read and exposes no late metrics'
  const {connection}=makeConnection(makeRemoteSession(async url=>url.endsWith('/finance')?new Promise(()=>{}):Response.json(makePagePayload())),{timeoutMs:100});const pending=connection.readFinance();await connection.disconnect();const result=await pending;assert.equal(result.status,'CANCELLED');assert.equal(result.metrics.sales.value,null);
 });
 test('finance network permit exists only while the exact request is active',async()=>{
- const URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/finance';let release;
+ const URL='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/finance';let release;
  const remote=makeRemoteSession(async url=>url===URL?new Promise(resolve=>release=resolve):Response.json(makePagePayload()));const {connection}=makeConnection(remote);
  await connection.refresh();const allowed=()=>new Promise(resolve=>remote.beforeRequestHandler({url:URL,method:'GET',webContentsId:0},value=>resolve(!value.cancel)));
  assert.equal(await allowed(),false);const pending=connection.readFinance();assert.equal(await allowed(),true);release(Response.json({ok:true,month:'2026-09',generatedAt:'2026-09-09T01:02:03Z',metrics:{sales:{value:1,status:'READY'},profit:{value:2,status:'READY'},balance:{value:3,status:'PARTIAL'}}}));await pending;assert.equal(await allowed(),false);
@@ -1784,7 +1784,7 @@ function settlementPagePayload(){
  return {ok:true,...buildWorkspaceSettlementSummary({generatedAt:'2026-09-09T01:02:03Z',unifiedSettlement:buildUnifiedSettlementCenter({now:new Date('2026-09-09T01:02:03Z'),periodDays:30})})};
 }
 test('switching settlement period aborts old read and preserves only the current exact permit',async()=>{
- const base='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';
+ const base='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';
  let remote,signal,release;
  remote=makeRemoteSession(async(url,options)=>{
   if(url===base+'?days=7'){signal=options.signal;return new Promise(resolve=>release=resolve);}
@@ -1814,7 +1814,7 @@ test('settlement logout aborts a stalled read and cannot expose late financial d
  assert.deepEqual(await pending,{status:'CANCELLED',summary:null,channels:[],schedules:[],period:null,generatedAt:null});
 });
 test('settlement active permit allows only the exact main-process GET and is revoked after completion',async()=>{
- const URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';let release;
+ const URL='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';let release;
  const remote=makeRemoteSession(async url=>url===URL?new Promise(resolve=>release=resolve):Response.json(makePagePayload()));const {connection}=makeConnection(remote);
  await connection.refresh();
  const allowed=(details={})=>new Promise(resolve=>remote.beforeRequestHandler({url:URL,method:'GET',webContentsId:0,...details},value=>resolve(!value.cancel)));
@@ -1845,12 +1845,12 @@ test('credential connection binds main-only temporary permits and fresh OWNER wi
   return Response.json({ok:true,tenantId,provider:'NAVER',revision:options.method==='POST'?1:0,status:options.method==='POST'?'SAVED_UNVERIFIED':'NOT_SAVED',secret:'private'});
  });
  const {connection}=makeConnection(remote);assert.equal((await connection.readCredentialMetadata({tenantId,provider:'NAVER'})).status,'NOT_SAVED');assert.equal((await connection.saveServerCredential(input)).status,'SAVED_UNVERIFIED');
- let denied;remote.beforeRequestHandler({url:'https://harin-cafe24-sync.vercel.app/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);owner=false;assert.deepEqual(await connection.saveServerCredential(input),{status:'ACCESS_DENIED'});assert.equal(calls,2);
+ let denied;remote.beforeRequestHandler({url:'https://moaon.harinfood.com/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);owner=false;assert.deepEqual(await connection.saveServerCredential(input),{status:'ACCESS_DENIED'});assert.equal(calls,2);
 });
 test('credential disconnect aborts pending POST, drops late success, closes permit and never retries',async()=>{
  const tenantId='10000000-0000-4000-8000-000000000001',input={tenantId,provider:'NAVER',expectedRevision:0,fields:{clientId:'synthetic',clientSecret:'secret-synthetic'}};let entered,release,posts=0;const started=new Promise(r=>entered=r);
  const remote=makeRemoteSession(async(url)=>{if(url.endsWith('/businesses'))return Response.json({ok:true,businesses:[{tenantId,role:'OWNER',displayName:'Test',membershipVersion:1}]});posts++;entered();return new Promise(r=>release=r);});
- const {connection}=makeConnection(remote);const pending=connection.saveServerCredential(input);await started;assert.equal((await connection.readCredentialMetadata({tenantId,provider:'NAVER'})).status,'BUSY');await connection.disconnect();assert.deepEqual(await pending,{status:'RESULT_UNKNOWN'});release(Response.json({ok:true,tenantId,provider:'NAVER',revision:1,status:'SAVED_UNVERIFIED'}));await new Promise(setImmediate);assert.equal(posts,1);let denied;remote.beforeRequestHandler({url:'https://harin-cafe24-sync.vercel.app/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);
+ const {connection}=makeConnection(remote);const pending=connection.saveServerCredential(input);await started;assert.equal((await connection.readCredentialMetadata({tenantId,provider:'NAVER'})).status,'BUSY');await connection.disconnect();assert.deepEqual(await pending,{status:'RESULT_UNKNOWN'});release(Response.json({ok:true,tenantId,provider:'NAVER',revision:1,status:'SAVED_UNVERIFIED'}));await new Promise(setImmediate);assert.equal(posts,1);let denied;remote.beforeRequestHandler({url:'https://moaon.harinfood.com/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);
 });
 test('credential IPC requires exact trusted frame, arity and schema before dispatch',async()=>{
  const handlers=new Map(),frame={url:'moaon://app/index.html'},contents={mainFrame:frame,getURL:()=>frame.url};let calls=0;
@@ -1865,7 +1865,7 @@ test('credential pending POST is cancelled by channel/filter generation or fresh
   const remote=makeRemoteSession(async(url)=>{if(url.endsWith('/businesses'))return Response.json({ok:true,businesses:[{tenantId,role:'OWNER',displayName:'Test',membershipVersion:1}]});if(url.endsWith('/credentials')){entered();return new Promise(r=>release=r);}return change==='auth'?new Response('',{status:401}):Response.json(makePagePayload());});
   const {connection}=makeConnection(remote);const pending=connection.saveServerCredential(input);await started;
   if(change==='channel')await connection.viewChannel('CAFE24');else if(change==='filters')await connection.setOrderFilters({delayOnly:true,giftOnly:false});else if(change==='reset')await connection.resetOrderFilters();else await connection.readOverview();
-  assert.deepEqual(await pending,{status:'RESULT_UNKNOWN'},change);let denied;remote.beforeRequestHandler({url:'https://harin-cafe24-sync.vercel.app/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);release(Response.json({ok:true,tenantId,provider:'NAVER',revision:1,status:'SAVED_UNVERIFIED'}));await new Promise(setImmediate);
+  assert.deepEqual(await pending,{status:'RESULT_UNKNOWN'},change);let denied;remote.beforeRequestHandler({url:'https://moaon.harinfood.com/api/moaon/credentials',method:'POST',webContentsId:0},r=>denied=r.cancel);assert.equal(denied,true);release(Response.json({ok:true,tenantId,provider:'NAVER',revision:1,status:'SAVED_UNVERIFIED'}));await new Promise(setImmediate);
  }
 });
 
@@ -1940,7 +1940,7 @@ test('background orders ignore UI filters and preserve pagination with minimal p
 test('background CS collection is authenticated, main-only, bounded to exact endpoint and private projection',async()=>{
  let remote,posts=0;remote=makeRemoteSession(async(url,o)=>{if(o.method==='POST'){posts++;for(const [u,m,w,blocked] of [[url,'POST',0,false],[url,'POST',8,true],[url+'?x=1','POST',0,true],[url,'GET',0,true]]){let cancel;remote.beforeRequestHandler({url:u,method:m,webContentsId:w},v=>cancel=v.cancel);assert.equal(cancel,blocked);}return Response.json({ok:true,jobs:[{private:'SECRET'}]},{status:202});}return Response.json(makePagePayload());});
  const {connection}=makeConnection(remote);assert.deepEqual(await connection.collectBackgroundCs(),{status:'QUEUED'});assert.equal(posts,1);
- let cancel;remote.beforeRequestHandler({url:'https://harin-cafe24-sync.vercel.app/api/customer-service/sync',method:'POST',webContentsId:0},v=>cancel=v.cancel);assert.equal(cancel,true);
+ let cancel;remote.beforeRequestHandler({url:'https://moaon.harinfood.com/api/customer-service/sync',method:'POST',webContentsId:0},v=>cancel=v.cancel);assert.equal(cancel,true);
  const denied=makeConnection(makeRemoteSession(async()=>new Response('',{status:401})));assert.equal((await denied.connection.collectBackgroundCs()).status,'LOGIN_REQUIRED');
 });
 
@@ -1958,7 +1958,7 @@ test('event performance read rejects invalid IDs and unknown source claims',asyn
  assert.equal((await connection.readEventPerformance('bad')).status,'UNAVAILABLE');assert.equal(reads,0);assert.equal((await connection.readEventPerformance('11111111-1111-4111-8111-111111111111')).status,'UNAVAILABLE');assert.equal(reads,1);
 });
 test('event performance endpoint requires an exact active main-process read permit',()=>{
- const {isAllowedRemoteRequest}=require('../connection-policy.cjs'),url='https://harin-cafe24-sync.vercel.app/api/calendar/performance?id=11111111-1111-4111-8111-111111111111';
+ const {isAllowedRemoteRequest}=require('../connection-policy.cjs'),url='https://moaon.harinfood.com/api/calendar/performance?id=11111111-1111-4111-8111-111111111111';
  assert.equal(isAllowedRemoteRequest({url,method:'GET',webContentsId:0},{performancePermit:url}),true);
  for(const [u,method,id,permit] of [[url,'POST',0,url],[url,'GET',2,url],[url,'GET',0,null],[url+'&extra=1','GET',0,url+'&extra=1']])assert.equal(isAllowedRemoteRequest({url:u,method,webContentsId:id},{performancePermit:permit}),false);
 });

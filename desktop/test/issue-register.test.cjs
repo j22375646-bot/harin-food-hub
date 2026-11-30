@@ -73,7 +73,7 @@ test('one native approval prepares, journals issue, rereads invoice and register
   assert.deepEqual(env.progress.map(v=>v.phase),['CONFIRM','CHECK','PREPARE','ISSUE','REGISTER','TRACKING','REGISTER']);
   assert.equal(env.progress.at(-1).invoiceNumber,'1234567890123');
   const posts=env.calls.filter(call=>call.options.method==='POST');
-  assert.ok(posts.every(call=>call.options.headers.Origin==='https://harin-cafe24-sync.vercel.app'));
+  assert.ok(posts.every(call=>call.options.headers.Origin==='https://moaon.harinfood.com'));
   assert.deepEqual(posts.map(call=>JSON.parse(call.options.body).action||JSON.parse(call.options.body).mode||'ISSUE'),['PREPARE','ISSUE','UPLOAD_INVOICE','automatic']);
   assert.deepEqual(JSON.parse(posts[3].options.body),{orderIds:[id],mode:'automatic'});
   assert.equal(JSON.parse(posts[2].options.body).orders[0].invoiceNumber,'1234567890123');
@@ -126,7 +126,7 @@ test('tracking enqueue is exact, bounded and cannot erase verified registration'
    assert.equal(trackingCalls,1);
    if(mode==='logout')assert.equal(result.status,'DISCONNECTED');
    else assert.deepEqual(result.results,[{hubOrderId:id,phase:'REGISTER',status:'REGISTERED',invoiceNumber:'1234567890123',trackingStatus:mode==='success'?'PENDING':'CHECK_REQUIRED'}]);
-   let decision;env.remote.guard({url:'https://harin-cafe24-sync.vercel.app/api/shipping/tracking',method:'POST',webContentsId:0},value=>{decision=value;});assert.equal(decision.cancel,true);
+   let decision;env.remote.guard({url:'https://moaon.harinfood.com/api/shipping/tracking',method:'POST',webContentsId:0},value=>{decision=value;});assert.equal(decision.cancel,true);
    await env.connection.disconnect();
   }finally{await fs.rm(directory,{recursive:true,force:true});}
  }
@@ -250,7 +250,7 @@ test('automatic IPC allows only exact trusted selections, and queue polling is M
  await assert.rejects(()=>run({sender:{},senderFrame:frame},[id]));
  for(const args of [[],[[]],[[id,id]],[new Array(21).fill(id)],[['HR-NV-1234ABCD']],[[id],true]])await assert.rejects(()=>run(trusted,...args));
  await run(trusted,[id]);assert.equal(calls,1);
- const url=`https://harin-cafe24-sync.vercel.app/api/coupang/operations/${requestId}`;
+ const url=`https://moaon.harinfood.com/api/coupang/operations/${requestId}`;
  assert.equal(isAllowedRemoteRequest({url,method:'GET',webContentsId:0},{automaticRequestActive:true}),true);
  for(const item of [{url,method:'GET',webContentsId:1},{url:url+'?other=1',method:'GET',webContentsId:0},{url,method:'POST',webContentsId:0}])assert.equal(isAllowedRemoteRequest(item,{automaticRequestActive:true}),false);
  assert.equal(isAllowedRemoteRequest({url,method:'GET',webContentsId:0},{}),false);
@@ -506,7 +506,7 @@ test('authorization loss aborts both lanes and prevents later order writes',asyn
   };
   await env.connection.refresh();const result=await env.connection.issueAndRegister(rows.map(r=>r.hubOrderId));
   assert.equal(posts.length,2);assert.equal(result.results.length,4);assert.ok(result.results.every(r=>r.status==='CHECK_REQUIRED'));
-  let permission;env.remote.guard({url:'https://harin-cafe24-sync.vercel.app/api/shipping/actions',method:'POST',webContentsId:0},r=>permission=r);assert.equal(permission.cancel,true);
+  let permission;env.remote.guard({url:'https://moaon.harinfood.com/api/shipping/actions',method:'POST',webContentsId:0},r=>permission=r);assert.equal(permission.cancel,true);
   await env.connection.disconnect();
  }finally{await fs.rm(directory,{recursive:true,force:true});}
 });

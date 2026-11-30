@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';
+const URL='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/settlement';
 function payload(){return {ok:true,writePolicy:'READ_ONLY',generatedAt:'2026-09-09T01:02:03.000Z',period:{days:30,start:'2026-08-10T01:02:03.000Z',end:'2026-09-09T01:02:03.000Z'},summary:{actual:{value:0,status:'PARTIAL'},expected:{value:-100,status:'ESTIMATED'},variance:null,comparableChannels:0},channels:['CAFE24','NAVER','COUPANG','COUPANG_RG'].map(platform=>({platform,label:platform,stateCode:'NO_DATA',stateLabel:'확인 필요',gross:0,refunds:null,fees:null,logistics:null,advertising:null,expected:null,actual:null,pending:null,variance:null,basis:null,payoutBasis:null,asOf:null})),schedules:[{platform:'NAVER',date:'2026-09-10',amount:0,status:'정산예정',type:'일별 정산'}]};}
 const create=options=>require('../settlement-transport.cjs').createSettlementTransport(options);
 test('settlement binds each allowed period to its fixed URL and rejects mismatched periods',async()=>{

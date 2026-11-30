@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {createShipmentTransport}=require('../shipment-transport.cjs');
 const {createShipmentJob}=require('../shipment-job.cjs');
 const order='HR-C24-1234ABCD', id='12345678-1234-4123-8123-123456789abc';
-const endpoint='https://harin-cafe24-sync.vercel.app/api/epost/issue';
+const endpoint='https://moaon.harinfood.com/api/epost/issue';
 const signal=()=>({signal:new AbortController().signal});
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 test('transport fixes destination and submits only the host-bound order',async()=>{
@@ -15,7 +15,7 @@ test('transport fixes destination and submits only the host-bound order',async()
   assert.equal(calls[0].options.body,JSON.stringify({confirm:true,orderIds:[order]}));
   assert.equal(calls[0].options.credentials,'include');assert.equal(calls[0].options.redirect,'error');
   assert.equal(calls[0].options.cache,'no-store');assert.equal(calls[0].options.method,'POST');
-  assert.equal(calls[0].options.headers.Origin,'https://harin-cafe24-sync.vercel.app');
+  assert.equal(calls[0].options.headers.Origin,'https://moaon.harinfood.com');
   for(const body of [{confirm:false,orderIds:[order]},{confirm:true,orderIds:['HR-CP-1234ABCD']},{confirm:true,orderIds:[order,order]}])await assert.rejects(()=>transport.submit(body,signal()));
   assert.equal(calls.length,1);
 });

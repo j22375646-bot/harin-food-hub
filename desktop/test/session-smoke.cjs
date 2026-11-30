@@ -19,7 +19,7 @@ async function main() {
       const present = await app.evaluate(async ({session}, step) => {
         const ses = session.fromPartition('persist:moaon-harin-readonly',{cache:false});
         if(step===0) {
-          await ses.cookies.set({url:'https://harin-cafe24-sync.vercel.app',name:'moaon_test_only',value:'synthetic-not-auth',secure:true,httpOnly:true,expirationDate:Date.now()/1000+600});
+          await ses.cookies.set({url:'https://moaon.harinfood.com',name:'moaon_test_only',value:'synthetic-not-auth',secure:true,httpOnly:true,expirationDate:Date.now()/1000+600});
           await ses.cookies.flushStore();
         }
         return (await ses.cookies.get({name:'moaon_test_only'})).length;

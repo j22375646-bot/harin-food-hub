@@ -43,7 +43,7 @@ async function main(){
       globalThis.__moaonTestStatus=200;
       globalThis.__moaonTestRequests=[];
       ses.fetch=async(url,options)=>{
-        const base='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL';
+        const base='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL';
         const permitted=[base,...[0,20,40].map(n=>`${base}&offset=${n}&snapshot=${'a'.repeat(64)}`)];
         if(!permitted.includes(url)||options.method!=='GET')throw Error('Unexpected request');
         globalThis.__moaonTestRequests.push(url);
@@ -71,7 +71,7 @@ async function main(){
     // Simulate only the server redirect event; actual API projection/IPC/UI stay real.
     await app.evaluate(({BrowserWindow})=>{
       const child=BrowserWindow.getAllWindows().find(win=>win.getParentWindow());
-      child.webContents.emit('will-redirect',{preventDefault(){}},'https://harin-cafe24-sync.vercel.app/');
+      child.webContents.emit('will-redirect',{preventDefault(){}},'https://moaon.harinfood.com/');
     });
     await page.getByRole('button',{name:'주문·배송',exact:true}).click();
     await page.getByText('검증용 상품 1',{exact:true}).waitFor();

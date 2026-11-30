@@ -23,7 +23,7 @@ async function main(){
   await page.waitForFunction(()=>document.querySelector('#business-list-status').textContent.includes('2개'));
   const requested=await app.evaluate(()=>globalThis.orderUrls);
   assert.ok(requested.length>0);
-  assert.ok(requested.every(url=>url==='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL'));
+  assert.ok(requested.every(url=>url==='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/orders?stage=ACTIVE&platform=ALL'));
   assert.equal(await page.locator('#business-list img').count(),0,'names rendered as text');
   assert.ok((await page.locator('#business-list').innerText()).includes('<img src=x> 시험 사업장'));
   assert.equal(await page.locator('#business-list button:enabled').count(),1,'only bound owner workspace can open');

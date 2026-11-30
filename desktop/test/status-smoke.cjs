@@ -83,7 +83,7 @@ async function main() {
     await loginOpened;
     await app.evaluate(({ BrowserWindow }) => {
       const child = BrowserWindow.getAllWindows().find((win) => win.getParentWindow());
-      child.webContents.emit('will-redirect', { preventDefault() {} }, 'https://harin-cafe24-sync.vercel.app/');
+      child.webContents.emit('will-redirect', { preventDefault() {} }, 'https://moaon.harinfood.com/');
     });
     await page.getByRole('button', { name: '주문·배송', exact: true }).click();
     const activeScopeButton = page.locator('[data-action="hub-viewActive"]');

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {isAllowedRemoteRequest}=require('../connection-policy.cjs');
-const URL='https://harin-cafe24-sync.vercel.app/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/finance';
+const URL='https://moaon.harinfood.com/api/moaon/businesses/a3452bca-e259-40ed-a93d-b8bcc5c1b9e0/finance';
 const payload={ok:true,month:'2026-09',generatedAt:'2026-09-09T01:02:03.000Z',metrics:{sales:{value:0,status:'READY'},profit:{value:-1200,status:'READY'},balance:{value:null,status:'BLOCKED'}}};
 
 test('finance allowlist permits only the exact main-process GET',()=>{

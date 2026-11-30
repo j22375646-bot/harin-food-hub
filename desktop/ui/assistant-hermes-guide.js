@@ -3,7 +3,7 @@
  const root=document.querySelector('[data-page=assistant]');if(!root)return;
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;};
  const button=(parent,text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;parent.append(b);return b;};
- const BASE='https://harin-cafe24-sync.vercel.app/integrations/';
+ const BASE='https://moaon.harinfood.com/integrations/';
  const downloadRead="su - hermes -c 'podman exec --user hermes hermes-agent curl -fsS "+BASE+"moaon-hermes.py -o /tmp/moaon-hermes.py'";
  const installRead="su - hermes -c 'podman exec -it --user hermes -e HERMES_HOME=/opt/data hermes-agent /opt/hermes/.venv/bin/python /tmp/moaon-hermes.py --install'";
  const records=[
